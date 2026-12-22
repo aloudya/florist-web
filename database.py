@@ -3,72 +3,84 @@ import streamlit as st
 import mysql.connector
 import pandas as pd
 
-CONFIG = dict(host="localhost", user="root", password="", database="toko_bunga")
-CONFIG = dict(st.secrets["mysql"])
 
-@st.cache_resource
 def get_connection():
-    """Buat koneksi ke MariaDB (di-cache agar tidak buka-tutup terus)."""
+    """Buat koneksi BARU ke MariaDB setiap kali dipanggil."""
     return mysql.connector.connect(
         host=st.secrets["mysql"]["host"],
         user=st.secrets["mysql"]["user"],
         password=st.secrets["mysql"]["password"],
         database=st.secrets["mysql"]["database"],
-        port=st.secrets["mysql"]["port"]
+        port=int(st.secrets["mysql"].get("port", 3306)),
+        autocommit=False,
+        connection_timeout=10,
     )
+
 
 def run_query(query, params=None):
     """Jalankan SELECT, kembalikan DataFrame."""
     conn = get_connection()
-    return pd.read_sql(query, conn, params=params)
+    try:
+        return pd.read_sql(query, conn, params=params)
+    finally:
+        conn.close()
+
 
 def run_dml(query, params=None):
     """Jalankan INSERT/UPDATE/DELETE, return rowcount."""
     conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute(query, params or ())
-    conn.commit()
-    affected = cursor.rowcount
-    cursor.close()
-    return affected
+    try:
+        cursor = conn.cursor()
+        cursor.execute(query, params or ())
+        conn.commit()
+        affected = cursor.rowcount
+        cursor.close()
+        return affected
+    finally:
+        conn.close()
+
 
 def call_procedure(name, args):
-    """Panggil stored procedure (misal sp_buat_transaksi_retail)."""
+    """Panggil stored procedure, kembalikan list of (columns, rows)."""
     conn = get_connection()
-    cursor = conn.cursor()
-    cursor.callproc(name, args)
-    conn.commit()
-    cursor.close()
-
-def run(sql, params=()):
-    """Jalankan query, kembalikan DataFrame."""
-    conn = mysql.connector.connect(**CONFIG, autocommit=True)
     try:
-        cur = conn.cursor()
-        cur.execute(sql, params)
-        if not cur.description:
-            return pd.DataFrame()
-        return pd.DataFrame(cur.fetchall(), columns=cur.column_names)
+        cursor = conn.cursor()
+        cursor.callproc(name, args)
+        results = []
+        for result in cursor.stored_results():
+            rows = result.fetchall()
+            cols = [d[0] for d in result.description] if result.description else []
+            results.append((cols, rows))
+        conn.commit()
+        cursor.close()
+        return results
     finally:
         conn.close()
 
-def call(proc, params):
-    """Panggil stored procedure, kembalikan pesan suksesnya."""
-    conn = mysql.connector.connect(**CONFIG, autocommit=True)
-    try:
-        cur = conn.cursor()
-        cur.callproc(proc, params)
-        pesan = "Berhasil."
-        for result in cur.stored_results():
-            row = result.fetchone()
-            if row:
-                pesan = row[list(result.column_names).index("Pesan")]
-        return pesan
-    finally:
-        conn.close()
 
-def tabel(df):
-    if df.empty:
-        st.info("Belum ada data.")
-    else:
-        st.dataframe(df, width="stretch", hide_index=True)
+# ============================================================
+# ALIAS KOMPATIBILITAS UNTUK HALAMAN TIM (Iren / Hasan)
+# ============================================================
+
+CONFIG = {
+    "host": st.secrets["mysql"]["host"],
+    "user": st.secrets["mysql"]["user"],
+    "password": st.secrets["mysql"]["password"],
+    "database": st.secrets["mysql"]["database"],
+    "port": int(st.secrets["mysql"].get("port", 3306)),
+}
+
+
+def run(query, params=None):
+    """Alias dari run_query — untuk halaman yang pakai `from database import run`."""
+    return run_query(query, params)
+
+
+def call(name, args=()):
+    """Alias dari call_procedure — untuk halaman yang pakai `from database import call`."""
+    return call_procedure(name, args)
+
+
+def tabel(df, **kwargs):
+    """Tampilkan DataFrame dengan format standar."""
+    return st.dataframe(df, use_container_width=True, hide_index=True, **kwargs)

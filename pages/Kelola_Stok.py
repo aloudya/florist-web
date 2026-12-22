@@ -6,6 +6,7 @@ layu, menipis, semua = st.tabs(["Hampir Layu", "Stok Menipis", "Semua Stok"])
 
 with layu:
     df = run("SELECT * FROM v_stok_masuk_hampir_layu ORDER BY sisa_hari")
+    st.dataframe(df, use_container_width=True, hide_index=True)
     pilih = st.multiselect("Kondisi", ["kadaluarsa", "hampir layu", "aman"], default=["kadaluarsa", "hampir layu"])
     tabel(df[df["kondisi"].isin(pilih) & (df["qty"] > 0)])
 
