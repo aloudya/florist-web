@@ -6,6 +6,13 @@ st.set_page_config(page_title="Analitik Item", page_icon="📊", layout="wide")
 
 st.title("Analitik Item & Stok")
 
+conn = get_connection()
+if not conn:
+    st.warning("⚠️ Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
+    st.stop()
+else:
+    conn.close()
+
 tab1, tab2 = st.tabs([
     "Ranking Item Terlaris", 
     "Riwayat Pemakaian Stok"
@@ -17,6 +24,8 @@ with tab1:
 
     try:
         conn = get_connection()
+        if not conn:
+            st.stop()
         cursor = conn.cursor(dictionary=True)
 
         cursor.execute("SELECT * FROM v_ranking_item_terlaris ORDER BY peringkat_rank ASC")
@@ -28,11 +37,11 @@ with tab1:
             # Highlight Top 3
             col1, col2, col3 = st.columns(3)
             if len(df) >= 1:
-                col1.metric("🥇 Top 1 Terlaris", f"{df.iloc[0]['nama_item']}", f"{int(df.iloc[0]['total_terjual'])} unit terjual")
+                col1.metric("Top 1 Terlaris", f"{df.iloc[0]['nama_item']}", f"{int(df.iloc[0]['total_terjual'])} unit terjual")
             if len(df) >= 2:
-                col2.metric("🥈 Top 2 Terlaris", f"{df.iloc[1]['nama_item']}", f"{int(df.iloc[1]['total_terjual'])} unit terjual")
+                col2.metric("Top 2 Terlaris", f"{df.iloc[1]['nama_item']}", f"{int(df.iloc[1]['total_terjual'])} unit terjual")
             if len(df) >= 3:
-                col3.metric("🥉 Top 3 Terlaris", f"{df.iloc[2]['nama_item']}", f"{int(df.iloc[2]['total_terjual'])} unit terjual")
+                col3.metric("Top 3 Terlaris", f"{df.iloc[2]['nama_item']}", f"{int(df.iloc[2]['total_terjual'])} unit terjual")
 
             st.divider()
 

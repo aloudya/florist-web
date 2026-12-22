@@ -6,6 +6,13 @@ st.set_page_config(page_title="Kelola Resep", page_icon="💐", layout="wide")
 
 st.title("Kelola Resep Bouquet")
 
+conn = get_connection()
+if not conn:
+    st.warning("⚠️ Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
+    st.stop()
+else:
+    conn.close()
+
 tab1, tab2, tab3 = st.tabs([
     "Katalog & Komposisi Resep", 
     "Tambah Resep Baru", 
@@ -17,6 +24,8 @@ with tab1:
     try:
         conn = get_connection()
         cursor = conn.cursor(dictionary=True)
+        if not conn:
+            st.stop()
 
         cursor.execute("SELECT * FROM v_resep_komposisi")
         data = cursor.fetchall()
@@ -59,6 +68,8 @@ with tab2:
     try:
         conn = get_connection()
         cursor = conn.cursor(dictionary=True)
+        if not conn:
+            st.stop()
 
         with st.form("form_tambah_resep", clear_on_submit=True):
             nama_resep = st.text_input("Nama Resep Bouquet *", placeholder="Contoh: Bouquet Wisuda Elegant")
@@ -105,6 +116,8 @@ with tab3:
     try:
         conn = get_connection()
         cursor = conn.cursor(dictionary=True)
+        if not conn:
+            st.stop()
 
         # Get Resep List
         cursor.execute("SELECT id_resep, nama_resep, tema, ukuran FROM resep ORDER BY nama_resep")

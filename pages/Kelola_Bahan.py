@@ -6,6 +6,13 @@ st.set_page_config(page_title="Kelola Bahan", page_icon="🌷", layout="wide")
 
 st.title("Kelola Bahan (Item)")
 
+conn = get_connection()
+if not conn:
+    st.warning("⚠️ Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
+    st.stop()
+else:
+    conn.close()
+
 tab1, tab2, tab3 = st.tabs([
     "Katalog Bahan", 
     "Tambah Bahan Baru", 
@@ -16,6 +23,8 @@ with tab1:
     st.header("Katalog Bahan")
     try:
         conn = get_connection()
+        if not conn:
+            st.stop()
         cursor = conn.cursor(dictionary=True)
         
         # Search & Filter
@@ -64,6 +73,8 @@ with tab2:
 
     try:
         conn = get_connection()
+        if not conn:
+            st.stop()
         cursor = conn.cursor(dictionary=True)
         cursor.execute("SELECT id_kategori, kategori_item FROM kategori ORDER BY id_kategori")
         kategori_options = cursor.fetchall()
@@ -109,6 +120,8 @@ with tab3:
 
     try:
         conn = get_connection()
+        if not conn:
+            st.stop()
         cursor = conn.cursor(dictionary=True)
         cursor.execute("SELECT id_item, nama_item, harga_satuan, catatan FROM item ORDER BY nama_item")
         item_list = cursor.fetchall()
