@@ -41,10 +41,7 @@ def run_dml(query, params=None):
 
 
 def call_procedure(name, args):
-    """
-    Panggil stored procedure dan kembalikan list of (columns, rows)
-    dari semua result set.
-    """
+    """Panggil stored procedure, kembalikan list of (columns, rows)."""
     conn = get_connection()
     try:
         cursor = conn.cursor()
@@ -59,3 +56,31 @@ def call_procedure(name, args):
         return results
     finally:
         conn.close()
+
+
+# ============================================================
+# ALIAS KOMPATIBILITAS UNTUK HALAMAN TIM (Iren / Hasan)
+# ============================================================
+
+CONFIG = {
+    "host": st.secrets["mysql"]["host"],
+    "user": st.secrets["mysql"]["user"],
+    "password": st.secrets["mysql"]["password"],
+    "database": st.secrets["mysql"]["database"],
+    "port": int(st.secrets["mysql"].get("port", 3306)),
+}
+
+
+def run(query, params=None):
+    """Alias dari run_query — untuk halaman yang pakai `from database import run`."""
+    return run_query(query, params)
+
+
+def call(name, args=()):
+    """Alias dari call_procedure — untuk halaman yang pakai `from database import call`."""
+    return call_procedure(name, args)
+
+
+def tabel(df, **kwargs):
+    """Tampilkan DataFrame dengan format standar."""
+    return st.dataframe(df, use_container_width=True, hide_index=True, **kwargs)
