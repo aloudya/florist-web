@@ -21,14 +21,27 @@ def laporan():
     })
 
 
-halaman = st.navigation([
-    st.Page("pages/Dashboard_Stok.py", title="Dashboard Stok", default=True),
-    st.Page("pages/Kasir_Retail.py", title="Kasir Retail"),
-    st.Page("pages/Kelola_Akun.py", title="Kelola Akun"),
-    st.Page("pages/Kelola_Stok.py", title="Kelola Stok"),
-    st.Page("pages/Kelola_Produksi.py", title="Kelola Produksi"),
-    st.Page(pesanan_custom, title="Pesanan Custom", url_path="pesanan-custom"),
-    st.Page(laporan, title="Laporan", url_path="laporan"),
-])
+halaman = st.navigation({
+    "🏠 Utama": [
+        st.Page("pages/Dashboard_Stok.py", title="Dashboard Stok", default=True),
+    ],
+    "🛒 Transaksi": [
+        st.Page("pages/Kasir_Retail.py", title="Kasir Retail"),
+        st.Page("pages/Pesanan_Custom.py", title="Pesanan Custom"),
+        st.Page("pages/Kelola_Pelanggan.py", title="Kelola Pelanggan"),
+    ],
+    "📦 Inventaris & Resep": [
+        st.Page("pages/Kelola_Bahan.py", title="Kelola Bahan"),
+        st.Page("pages/Kelola_Resep.py", title="Kelola Resep"),
+        st.Page("pages/Kelola_Stok.py", title="Kelola Stok"),
+        st.Page("pages/Kelola_Produksi.py", title="Kelola Produksi"),
+    ],
+    "📊 Analitik & Admin": [
+        st.Page("pages/Analitik_Item.py", title="Analitik Item"),
+        st.Page("pages/Laporan.py", title="Laporan"),
+        st.Page("pages/Kelola_Akun.py", title="Kelola Akun"),
+    ],
+})
+
 st.sidebar.caption("Proyek Tubes Basis Data — Toko Bunga Retail & Custom Bouquet")
 halaman.run()
