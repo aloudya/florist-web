@@ -36,7 +36,7 @@ def laporan():
     })
 
 
-halaman = st.navigation({
+menu = {
     "🏠 Utama": [
         st.Page("pages/Dashboard_Stok.py", title="Dashboard Stok", default=True),
     ],
@@ -54,9 +54,14 @@ halaman = st.navigation({
     "📊 Analitik & Admin": [
         st.Page("pages/Analitik_Item.py", title="Analitik Item"),
         st.Page("pages/Laporan.py", title="Laporan"),
-        st.Page("pages/Kelola_Akun.py", title="Kelola Akun"),
     ],
-})
+}
+
+# Kelola Akun (termasuk tambah akun) hanya untuk Admin
+if user["role"] == "Admin":
+    menu["📊 Analitik & Admin"].append(st.Page("pages/Kelola_Akun.py", title="Kelola Akun"))
+
+halaman = st.navigation(menu)
 
 st.sidebar.caption("Proyek Tubes Basis Data — Toko Bunga Retail & Custom Bouquet")
 halaman.run()
