@@ -2,19 +2,19 @@ import streamlit as st
 import pandas as pd
 from database import get_connection
 
-st.set_page_config(page_title="Kelola Resep", page_icon="💐", layout="wide")
+st.set_page_config(page_title="Kelola Resep", layout="wide")
 
-st.title("Kelola Resep Bouquet")
+st.title("Buku rangkaian")
 
 conn = get_connection()
 if not conn:
-    st.warning("⚠️ Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
+    st.warning("Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
     st.stop()
 else:
     conn.close()
 
 tab1, tab2, tab3 = st.tabs([
-    "Katalog & Komposisi Resep", 
+    "Isi setiap buket", 
     "Tambah Resep Baru", 
     "Tambah Bahan ke Resep"
 ])
@@ -96,7 +96,7 @@ with tab2:
                 for result in cursor.stored_results():
                     res = result.fetchone()
                     if res:
-                        st.success(f"✅ {res.get('Pesan', 'Berhasil menambahkan resep.')} (ID Resep: {res.get('id_resep')})")
+                        st.success(f"{res.get('Pesan', 'Berhasil menambahkan resep.')} (ID Resep: {res.get('id_resep')})")
                 conn.commit()
 
     except Exception as e:
@@ -146,7 +146,7 @@ with tab3:
                 for result in cursor.stored_results():
                     res = result.fetchone()
                     if res:
-                        st.success(f"✅ {res.get('Pesan', 'Berhasil menambahkan bahan ke resep.')}")
+                        st.success(f"{res.get('Pesan', 'Berhasil menambahkan bahan ke resep.')}")
                 conn.commit()
         else:
             st.warning("Pastikan data Resep dan Item bahan baku sudah tersedia terlebih dahulu.")

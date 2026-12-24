@@ -2,13 +2,13 @@ import streamlit as st
 import pandas as pd
 from database import get_connection
 
-st.set_page_config(page_title="Kelola Bahan", page_icon="🌷", layout="wide")
+st.set_page_config(page_title="Kelola Bahan", layout="wide")
 
 st.title("Kelola Bahan (Item)")
 
 conn = get_connection()
 if not conn:
-    st.warning("⚠️ Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
+    st.warning("Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
     st.stop()
 else:
     conn.close()
@@ -30,7 +30,7 @@ with tab1:
         # Search & Filter
         col_search, col_kat = st.columns([2, 1])
         with col_search:
-            search_keyword = st.text_input("🔍 Cari Nama Bahan:", "")
+            search_keyword = st.text_input("Cari Nama Bahan:", "")
         with col_kat:
             cursor.execute("SELECT id_kategori, kategori_item FROM kategori ORDER BY kategori_item")
             kategori_list = cursor.fetchall()
@@ -103,7 +103,7 @@ with tab2:
                 for result in cursor.stored_results():
                     res = result.fetchone()
                     if res:
-                        st.success(f"✅ {res.get('Pesan', 'Berhasil menambahkan bahan baru!')} (ID Item: {res.get('id_item')})")
+                        st.success(f"{res.get('Pesan', 'Berhasil menambahkan bahan baru!')} (ID Item: {res.get('id_item')})")
                 
                 conn.commit()
 
@@ -143,7 +143,7 @@ with tab3:
                 for result in cursor.stored_results():
                     res = result.fetchone()
                     if res:
-                        st.success(f"✅ {res.get('Pesan', 'Berhasil mengubah data bahan.')}")
+                        st.success(f"{res.get('Pesan', 'Berhasil mengubah data bahan.')}")
                 conn.commit()
 
     except Exception as e:

@@ -2,13 +2,13 @@ import streamlit as st
 import pandas as pd
 from database import get_connection
 
-st.set_page_config(page_title="Analitik Item", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Analitik Item", layout="wide")
 
 st.title("Analitik Item & Stok")
 
 conn = get_connection()
 if not conn:
-    st.warning("⚠️ Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
+    st.warning("Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
     st.stop()
 else:
     conn.close()
@@ -35,7 +35,7 @@ with tab1:
             df = pd.DataFrame(data)
 
             # Highlight Top 3
-            col1, col2, col3 = st.columns(3)
+            col1, col2, col3 = st.columns([1.4, 1, 1])
             if len(df) >= 1:
                 col1.metric("Top 1 Terlaris", f"{df.iloc[0]['nama_item']}", f"{int(df.iloc[0]['total_terjual'])} unit terjual")
             if len(df) >= 2:
@@ -73,9 +73,9 @@ with tab2:
         cursor = conn.cursor(dictionary=True)
 
         # Filters
-        c1, c2 = st.columns(2)
+        c1, c2 = st.columns([1.4, 1])
         with c1:
-            search_item = st.text_input("🔍 Cari Nama Item:", "")
+            search_item = st.text_input("Cari Nama Item:", "")
         with c2:
             jenis_pesanan = st.selectbox("Filter Jenis Pesanan:", ["Semua", "retail", "custom"])
 

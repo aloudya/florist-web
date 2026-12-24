@@ -4,8 +4,8 @@ import mysql.connector
 import pandas as pd
 from database import get_connection, run_query
 
-st.set_page_config(page_title="Kasir Retail", page_icon="🛒", layout="wide")
-st.title("🛒 Kasir — Transaksi Retail")
+st.set_page_config(page_title="Kasir Retail", layout="wide")
+st.title("Kasir")
 
 # ==========================================
 # 1. Ambil data master (pelanggan, user, item)
@@ -17,9 +17,9 @@ df_item = run_query("SELECT id_item, nama_item, harga_satuan FROM item ORDER BY 
 # ==========================================
 # 2. Form header transaksi
 # ==========================================
-st.subheader("1️⃣ Data Pelanggan & Kasir")
+st.subheader("Data Pelanggan & Kasir")
 
-col1, col2 = st.columns(2)
+col1, col2 = st.columns([1.4, 1])
 
 with col1:
     pelanggan_pilihan = st.selectbox(
@@ -35,7 +35,7 @@ with col2:
         format_func=lambda x: f"{df_user[df_user['id_user']==x]['nama'].values[0]} ({df_user[df_user['id_user']==x]['nama_role'].values[0]})"
     )
 
-col3, col4 = st.columns(2)
+col3, col4 = st.columns([1.4, 1])
 with col3:
     ongkir = st.number_input("Ongkir (Rp)", min_value=0, value=0, step=1000)
 with col4:
@@ -44,7 +44,7 @@ with col4:
 # ==========================================
 # 3. Pilih item (multiple items)
 # ==========================================
-st.subheader("2️⃣ Pilih Item yang Dibeli")
+st.subheader("Pilih Item yang Dibeli")
 
 # Inisialisasi keranjang di session_state
 if "keranjang" not in st.session_state:
@@ -64,7 +64,7 @@ with st.form("form_tambah_item"):
     with col_c:
         st.write("")
         st.write("")
-        tambah = st.form_submit_button("➕ Tambah")
+        tambah = st.form_submit_button("Tambah")
 
     if tambah:
         # Cek apakah item sudah ada di keranjang
@@ -81,12 +81,12 @@ with st.form("form_tambah_item"):
                 "qty": qty,
                 "harga": harga
             })
-            st.success(f"✅ {nama} x{qty} ditambahkan ke keranjang.")
+            st.success(f"{nama} x{qty} ditambahkan ke keranjang.")
 
 # ==========================================
 # 4. Tampilkan keranjang & total
 # ==========================================
-st.subheader("3️⃣ Keranjang Belanja")
+st.subheader("Keranjang Belanja")
 
 if not st.session_state.keranjang:
     st.info("Keranjang kosong. Pilih item di atas lalu klik Tambah.")
@@ -103,22 +103,22 @@ else:
     subtotal = int(df_keranjang["subtotal"].sum())
     total_bayar = subtotal + ongkir - diskon
 
-    col_t1, col_t2, col_t3 = st.columns(3)
+    col_t1, col_t2, col_t3 = st.columns([1.4, 1, 1])
     col_t1.metric("Subtotal", f"Rp {subtotal:,}")
     col_t2.metric("Ongkir − Diskon", f"Rp {ongkir - diskon:,}")
     col_t3.metric("TOTAL BAYAR", f"Rp {total_bayar:,}")
 
     # Tombol hapus keranjang
-    if st.button("🗑️ Kosongkan Keranjang"):
+    if st.button("Kosongkan Keranjang"):
         st.session_state.keranjang = []
         st.rerun()
 
     # ==========================================
     # 5. Bangun string delimiter & panggil SP
     # ==========================================
-    st.subheader("4️⃣ Simpan Transaksi")
+    st.subheader("Simpan Transaksi")
 
-    if st.button("💾 Simpan Transaksi", type="primary"):
+    if st.button("Simpan Transaksi", type="primary"):
         # Bangun string delimiter 'id:qty,id:qty'
         items_str = ",".join([f"{k['id_item']}:{k['qty']}" for k in st.session_state.keranjang])
         st.code(f"p_items = '{items_str}'", language="text")
@@ -144,13 +144,13 @@ else:
             conn.commit()
             cursor.close()
 
-            st.success("✅ Transaksi berhasil disimpan!")
+            st.success("Transaksi berhasil disimpan!")
 
             # Tampilkan struk dari result set SP
             for i, res in enumerate(results):
                 if res:
                     if i == 0:
-                        st.markdown("### 📋 Struk Transaksi")
+                        st.markdown("### Struk Transaksi")
                     df_res = pd.DataFrame(res, columns=[d[0] for d in cursor.description] if False else None)
                     st.write(res)
 
@@ -158,4 +158,4 @@ else:
             st.session_state.keranjang = []
 
         except mysql.connector.Error as e:
-            st.error(f"❌ Gagal menyimpan transaksi: {e}")
+            st.error(f"Gagal menyimpan transaksi: {e}")

@@ -3,26 +3,26 @@ import mysql.connector
 import pandas as pd
 from database import get_connection, run_query
 
-st.set_page_config(page_title="Kelola Pelanggan", page_icon="🧾", layout="wide")
-st.title("🧾 Kelola Pelanggan")
-st.caption("Fitur 4 & 5 — Tambah pelanggan baru dan cari pelanggan")
+st.set_page_config(page_title="Kelola Pelanggan", layout="wide")
+st.title("Kelola Pelanggan")
+st.caption("Nama, nomor HP, dan alamat kirim pelanggan.")
 
 # =================== FITUR 4 ===================
-st.header("➕ Tambah Pelanggan Baru")
+st.header("Tambah Pelanggan Baru")
 
 with st.form("form_tambah_pelanggan", clear_on_submit=True):
-    col1, col2 = st.columns(2)
+    col1, col2 = st.columns([1.4, 1])
     with col1:
         nama_baru = st.text_input("Nama Pelanggan *", placeholder="contoh: Bunga Citra")
     with col2:
         hp_baru = st.text_input("No HP *", placeholder="contoh: 089988776655", max_chars=15)
     alamat_baru = st.text_area("Alamat", placeholder="contoh: Jl. Sudirman No. 1", height=80)
 
-    submit_tambah = st.form_submit_button("💾 Simpan Pelanggan", type="primary")
+    submit_tambah = st.form_submit_button("Simpan Pelanggan", type="primary")
 
     if submit_tambah:
         if not nama_baru.strip() or not hp_baru.strip():
-            st.error("⚠️ Nama dan No HP wajib diisi.")
+            st.error("Nama dan No HP wajib diisi.")
         else:
             try:
                 conn = get_connection()
@@ -34,20 +34,20 @@ with st.form("form_tambah_pelanggan", clear_on_submit=True):
                     for row in rows:
                         d = dict(zip(cols, row))
                         if "Pesan" in d:
-                            st.success(f"✅ {d['Pesan']} (ID baru: {d.get('id_pelanggan', '-')})")
+                            st.success(f"{d['Pesan']} (ID baru: {d.get('id_pelanggan', '-')})")
                 conn.commit()
                 cursor.close()
             except mysql.connector.Error as e:
-                st.error(f"❌ Gagal menambah pelanggan: {e.msg}")
+                st.error(f"Gagal menambah pelanggan: {e.msg}")
 
 st.divider()
 
 # =================== FITUR 5 ===================
-st.header("🔍 Cari Pelanggan (Nama / No HP)")
+st.header("Cari Pelanggan (Nama / No HP)")
 
 with st.form("form_cari_pelanggan"):
     keyword = st.text_input("Kata kunci", placeholder="contoh: Rina atau 0813")
-    submit_cari = st.form_submit_button("🔎 Cari", type="primary")
+    submit_cari = st.form_submit_button("Cari", type="primary")
 
     if submit_cari:
         try:
@@ -69,17 +69,17 @@ with st.form("form_cari_pelanggan"):
             cursor.close()
 
             if found_df is not None:
-                st.success(f"✅ Ditemukan {len(found_df)} pelanggan")
+                st.success(f"Ditemukan {len(found_df)} pelanggan")
                 st.dataframe(found_df, use_container_width=True, hide_index=True)
             elif found_msg:
-                st.info(f"ℹ️ {found_msg}")
+                st.info(f"{found_msg}")
         except mysql.connector.Error as e:
-            st.error(f"❌ Error: {e.msg}")
+            st.error(f"Error: {e.msg}")
 
 st.divider()
 
 # =================== BONUS: Daftar Semua Pelanggan ===================
-st.header("📋 Daftar Semua Pelanggan")
+st.header("Daftar Semua Pelanggan")
 df_all = run_query("""
     SELECT id_pelanggan, nama_pelanggan, no_hp_pelanggan, alamat_pelanggan
     FROM pelanggan

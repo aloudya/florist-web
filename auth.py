@@ -28,8 +28,9 @@ def logout():
 
 def form_login():
     """Tampilkan form login. Kembalikan True kalau berhasil login."""
-    st.title("🔐 Login")
-    st.caption("Inventaris Toko Bunga — Retail & Custom Bouquet")
+    st.markdown("<style>[data-testid='stMainBlockContainer']{max-width:28rem}</style>", unsafe_allow_html=True)
+    st.title("Masuk ke toko")
+    st.caption("Catatan stok, pesanan, dan rangkaian harian.")
 
     with st.form("form_login"):
         username = st.text_input(

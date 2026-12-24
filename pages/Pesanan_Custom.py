@@ -4,9 +4,9 @@ import pandas as pd
 from datetime import date, timedelta
 from database import get_connection, run_query
 
-st.set_page_config(page_title="Pesanan Custom", page_icon="🎁", layout="wide")
-st.title("🎁 Pesanan Custom")
-st.caption("Fitur 17 & 18 — Buat pesanan custom dan catat DP/pelunasan")
+st.set_page_config(page_title="Pesanan Custom", layout="wide")
+st.title("Pesanan rangkaian")
+st.caption("Pilih buket, tulis kartu ucapan, tentukan tanggal ambil atau kirim.")
 
 # ===== MASTER DATA =====
 df_pelanggan = run_query("SELECT id_pelanggan, nama_pelanggan FROM pelanggan ORDER BY nama_pelanggan")
@@ -19,12 +19,12 @@ df_user = run_query("""
 df_resep = run_query("SELECT id_resep, nama_resep, tema, harga_jual FROM resep ORDER BY nama_resep")
 
 # =================== FITUR 17 ===================
-st.header("🎁 Buat Pesanan Custom Baru (Fitur 17)")
+st.header("Buat Pesanan Custom Baru")
 
 if "keranjang_custom" not in st.session_state:
     st.session_state.keranjang_custom = []
 
-col1, col2 = st.columns(2)
+col1, col2 = st.columns([1.4, 1])
 with col1:
     pelanggan_id = st.selectbox(
         "Pelanggan",
@@ -40,7 +40,7 @@ with col2:
         key="user_custom"
     )
 
-col3, col4, col5 = st.columns(3)
+col3, col4, col5 = st.columns([1.4, 1, 1])
 with col3:
     kartu = st.text_input("Kartu Ucapan", placeholder="contoh: Happy Anniversary", key="kartu_custom")
 with col4:
@@ -68,7 +68,7 @@ with st.form("form_tambah_resep_custom", clear_on_submit=True):
     with col_b:
         qty = st.number_input("Qty Bouquet", min_value=1, value=1, step=1)
 
-    submit_add = st.form_submit_button("➕ Tambah Resep")
+    submit_add = st.form_submit_button("Tambah Resep")
 
     if submit_add:
         existing = next((k for k in st.session_state.keranjang_custom if k["id_resep"] == resep_id), None)
@@ -84,7 +84,7 @@ with st.form("form_tambah_resep_custom", clear_on_submit=True):
                 "qty": qty,
                 "harga": harga
             })
-            st.success(f"✅ {nama} x{qty} ditambahkan.")
+            st.success(f"{nama} x{qty} ditambahkan.")
 
 if st.session_state.keranjang_custom:
     df_k = pd.DataFrame(st.session_state.keranjang_custom)
@@ -108,11 +108,11 @@ if st.session_state.keranjang_custom:
 
     col_btn1, col_btn2 = st.columns([1, 3])
     with col_btn1:
-        if st.button("🗑️ Kosongkan", use_container_width=True, key="clear_custom"):
+        if st.button("Kosongkan", use_container_width=True, key="clear_custom"):
             st.session_state.keranjang_custom = []
             st.rerun()
     with col_btn2:
-        if st.button("💾 Simpan Pesanan Custom", type="primary", use_container_width=True, key="save_custom"):
+        if st.button("Simpan Pesanan Custom", type="primary", use_container_width=True, key="save_custom"):
             items_str = ",".join([f"{k['id_resep']}:{k['qty']}" for k in st.session_state.keranjang_custom])
             st.code(f"p_items = '{items_str}'", language="text")
             try:
@@ -130,7 +130,7 @@ if st.session_state.keranjang_custom:
                 conn.commit()
                 cursor.close()
 
-                st.success("✅ Pesanan custom berhasil disimpan!")
+                st.success("Pesanan custom berhasil disimpan!")
                 st.session_state.keranjang_custom = []
 
                 for cols, rows in results:
@@ -142,14 +142,14 @@ if st.session_state.keranjang_custom:
                         df_r = pd.DataFrame(rows, columns=cols)
                         st.dataframe(df_r, use_container_width=True, hide_index=True)
             except mysql.connector.Error as e:
-                st.error(f"❌ Gagal: {e.msg}")
+                st.error(f"Gagal: {e.msg}")
 else:
     st.info("Keranjang resep masih kosong.")
 
 st.divider()
 
 # =================== FITUR 18 ===================
-st.header("💳 Catat DP / Pelunasan (Fitur 18)")
+st.header("Catat DP / Pelunasan")
 
 try:
     df_belum = run_query("""
@@ -160,7 +160,7 @@ try:
     """)
 
     if df_belum.empty:
-        st.success("✅ Semua pesanan custom sudah LUNAS. Tidak ada yang perlu dibayar.")
+        st.success("Semua pesanan custom sudah LUNAS. Tidak ada yang perlu dibayar.")
     else:
         st.dataframe(df_belum, use_container_width=True, hide_index=True)
 
@@ -171,7 +171,7 @@ try:
                 format_func=lambda x: f"#{x} — {df_belum.loc[df_belum['id_pesanan']==x, 'nama_pelanggan'].values[0]} (sisa Rp {int(df_belum.loc[df_belum['id_pesanan']==x, 'sisa_tagihan'].values[0]):,})"
             )
             nominal = st.number_input("Nominal Pembayaran (Rp)", min_value=1000, value=100000, step=10000)
-            submit_bayar = st.form_submit_button("💳 Catat Pembayaran", type="primary")
+            submit_bayar = st.form_submit_button("Catat Pembayaran", type="primary")
 
             if submit_bayar:
                 try:
@@ -186,7 +186,7 @@ try:
                     conn.commit()
                     cursor.close()
 
-                    st.success("✅ Pembayaran berhasil dicatat!")
+                    st.success("Pembayaran berhasil dicatat!")
                     for cols, rows in results:
                         if not rows:
                             continue
@@ -196,13 +196,13 @@ try:
                             df_r = pd.DataFrame(rows, columns=cols)
                             st.dataframe(df_r, use_container_width=True, hide_index=True)
                 except mysql.connector.Error as e:
-                    st.error(f"❌ Gagal: {e.msg}")
+                    st.error(f"Gagal: {e.msg}")
 except mysql.connector.Error as e:
-    st.error(f"❌ Error: {e.msg}")
+    st.error(f"Error: {e.msg}")
 
 st.divider()
 
-st.header("📊 Status Pembayaran Semua Pesanan Custom")
+st.header("Status Pembayaran Semua Pesanan Custom")
 df_all_pay = run_query("""
     SELECT id_pesanan, nama_pelanggan, total_bayar, total_dibayar, sisa_tagihan, status_bayar
     FROM v_pembayaran_pesanan
