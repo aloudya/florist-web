@@ -24,7 +24,11 @@ with tambah:
                     st.error(e.msg)
 
 with daftar:
-    tabel(run("SELECT * FROM v_akun_role"))
+    st.caption("Hanya akun-akun di bawah ini yang bisa login ke aplikasi.")
+    tabel(run(
+        "SELECT u.id_user, u.nama, r.nama_role AS role, u.username, u.no_hp, u.catatan "
+        "FROM users u JOIN role r ON r.id_role = u.id_role ORDER BY u.id_user"
+    ))
 
 with dcl:
     st.caption("Mengatur hak user MySQL (bukan akun di tabel users).")

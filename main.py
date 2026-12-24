@@ -1,8 +1,23 @@
 # main.py
 import streamlit as st
+from auth import form_login, pengguna_aktif
 from database import run_query
 
 st.set_page_config(page_title="Inventaris Toko Bunga", layout="wide")
+
+if "user" not in st.session_state:
+    st.session_state["user"] = None
+
+if st.session_state["user"] is None:
+    form_login()
+    st.stop()
+
+user = pengguna_aktif()
+with st.sidebar:
+    st.markdown(f"👤 **{user['nama']}**  \nPeran: {user['role']}")
+    if st.button("Keluar"):
+        st.session_state["user"] = None
+        st.rerun()
 
 
 def pesanan_custom():
