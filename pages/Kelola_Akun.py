@@ -3,7 +3,7 @@ import mysql.connector
 import streamlit as st
 from database import CONFIG, run, call, tabel
 
-st.title("👥 Kelola Akun")
+st.title("Kelola Akun")
 tambah, daftar, dcl = st.tabs(["Tambah Akun", "Daftar Akun", "Hak Akses (DCL)"])
 
 with tambah:
@@ -36,7 +36,7 @@ with dcl:
     host = st.selectbox("Host", ["localhost", "%"])
     objek = st.selectbox("Objek", [r[0] for r in run("SHOW FULL TABLES").values] )
     hak = st.multiselect("Hak", ["SELECT", "INSERT", "UPDATE", "DELETE"])
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.columns([1.4, 1, 1])
     grant, revoke, lihat = c1.button("GRANT"), c2.button("REVOKE"), c3.button("Lihat hak")
 
     if grant or revoke or lihat:

@@ -2,8 +2,10 @@
 import streamlit as st
 from auth import form_login, pengguna_aktif
 from database import run_query
+from ui import pasang_gaya
 
 st.set_page_config(page_title="Inventaris Toko Bunga", layout="wide")
+pasang_gaya()
 
 if "user" not in st.session_state:
     st.session_state["user"] = None
@@ -14,7 +16,7 @@ if st.session_state["user"] is None:
 
 user = pengguna_aktif()
 with st.sidebar:
-    st.markdown(f"👤 **{user['nama']}**  \nPeran: {user['role']}")
+    st.markdown(f"**{user['nama']}**  \nPeran: {user['role']}")
     if st.button("Keluar"):
         st.session_state["user"] = None
         st.rerun()
@@ -36,27 +38,32 @@ def laporan():
     })
 
 
-halaman = st.navigation({
-    "🏠 Utama": [
+menu = {
+    "Utama": [
         st.Page("pages/Dashboard_Stok.py", title="Dashboard Stok", default=True),
     ],
-    "🛒 Transaksi": [
+    "Transaksi": [
         st.Page("pages/Kasir_Retail.py", title="Kasir Retail"),
         st.Page("pages/Pesanan_Custom.py", title="Pesanan Custom"),
         st.Page("pages/Kelola_Pelanggan.py", title="Kelola Pelanggan"),
     ],
-    "📦 Inventaris & Resep": [
+    "Inventaris & Resep": [
         st.Page("pages/Kelola_Bahan.py", title="Kelola Bahan"),
         st.Page("pages/Kelola_Resep.py", title="Kelola Resep"),
         st.Page("pages/Kelola_Stok.py", title="Kelola Stok"),
         st.Page("pages/Kelola_Produksi.py", title="Kelola Produksi"),
     ],
-    "📊 Analitik & Admin": [
+    "Analitik & Admin": [
         st.Page("pages/Analitik_Item.py", title="Analitik Item"),
         st.Page("pages/Laporan.py", title="Laporan"),
-        st.Page("pages/Kelola_Akun.py", title="Kelola Akun"),
     ],
-})
+}
 
-st.sidebar.caption("Proyek Tubes Basis Data — Toko Bunga Retail & Custom Bouquet")
+# Kelola Akun (termasuk tambah akun) hanya untuk Admin
+if user["role"] == "Admin":
+    menu["Analitik & Admin"].append(st.Page("pages/Kelola_Akun.py", title="Kelola Akun"))
+
+halaman = st.navigation(menu)
+
+st.sidebar.caption("Bunga satuan dan buket rangkaian. Proyek Basis Data.")
 halaman.run()

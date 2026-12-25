@@ -2,19 +2,19 @@ import streamlit as st
 import pandas as pd
 from database import get_connection
 
-st.set_page_config(page_title="Kelola Resep", page_icon="💐", layout="wide")
+st.set_page_config(page_title="Kelola Resep", layout="wide")
 
-st.title("Kelola Resep Bouquet")
+st.title("Buku rangkaian")
 
 conn = get_connection()
 if not conn:
-    st.warning("⚠️ Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
+    st.warning("Koneksi ke database belum tersedia. Harap pastikan server MySQL sudah berjalan.")
     st.stop()
 else:
     conn.close()
 
 tab1, tab2, tab3 = st.tabs([
-    "Katalog & Komposisi Resep", 
+    "Isi setiap buket", 
     "Tambah Resep Baru", 
     "Tambah Bahan ke Resep"
 ])

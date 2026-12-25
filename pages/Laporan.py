@@ -20,7 +20,7 @@ else:
     chart_data["Tanggal"] = pd.to_datetime(chart_data["Tanggal"])
     st.bar_chart(chart_data.set_index("Tanggal"))
 
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.columns([1.4, 1, 1])
     c1.metric("Total Hari", len(df_harian))
     c2.metric("Total Transaksi", int(df_harian["Jumlah_Pesanan"].sum()))
     c3.metric("Total Pendapatan", f"Rp {int(df_harian['Total_Pendapatan'].sum()):,}")

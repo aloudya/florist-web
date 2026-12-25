@@ -19,7 +19,7 @@ df_item = run_query("SELECT id_item, nama_item, harga_satuan FROM item ORDER BY 
 # ==========================================
 st.subheader("1) Data Pelanggan & Kasir")
 
-col1, col2 = st.columns(2)
+col1, col2 = st.columns([1.4, 1])
 
 with col1:
     pelanggan_pilihan = st.selectbox(
@@ -35,7 +35,7 @@ with col2:
         format_func=lambda x: f"{df_user[df_user['id_user']==x]['nama'].values[0]} ({df_user[df_user['id_user']==x]['nama_role'].values[0]})"
     )
 
-col3, col4 = st.columns(2)
+col3, col4 = st.columns([1.4, 1])
 with col3:
     ongkir = st.number_input("Ongkir (Rp)", min_value=0, value=0, step=1000)
 with col4:
@@ -103,7 +103,7 @@ else:
     subtotal = int(df_keranjang["subtotal"].sum())
     total_bayar = subtotal + ongkir - diskon
 
-    col_t1, col_t2, col_t3 = st.columns(3)
+    col_t1, col_t2, col_t3 = st.columns([1.4, 1, 1])
     col_t1.metric("Subtotal", f"Rp {subtotal:,}")
     col_t2.metric("Ongkir − Diskon", f"Rp {ongkir - diskon:,}")
     col_t3.metric("TOTAL BAYAR", f"Rp {total_bayar:,}")
@@ -113,7 +113,7 @@ else:
                 f"Total bayar tidak boleh negatif!")
 
     # Tombol hapus keranjang
-    if st.button("🗑️ Kosongkan Keranjang"):
+    if st.button("Kosongkan Keranjang"):
         st.session_state.keranjang = []
         st.rerun()
 

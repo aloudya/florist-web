@@ -24,7 +24,7 @@ st.header("1) Buat Pesanan Custom Baru")
 if "keranjang_custom" not in st.session_state:
     st.session_state.keranjang_custom = []
 
-col1, col2 = st.columns(2)
+col1, col2 = st.columns([1.4, 1])
 with col1:
     pelanggan_id = st.selectbox(
         "Pelanggan",
@@ -40,7 +40,7 @@ with col2:
         key="user_custom"
     )
 
-col3, col4, col5 = st.columns(3)
+col3, col4, col5 = st.columns([1.4, 1, 1])
 with col3:
     kartu = st.text_input("Kartu Ucapan", placeholder="contoh: Happy Anniversary", key="kartu_custom")
 with col4:
@@ -109,9 +109,11 @@ if st.session_state.keranjang_custom:
     col_btn1, col_btn2 = st.columns([1, 3])
     with col_btn1:
         if st.button("Kosongkan", use_container_width=True, key="clear_custom"):
+        if st.button("Kosongkan", use_container_width=True, key="clear_custom"):
             st.session_state.keranjang_custom = []
             st.rerun()
     with col_btn2:
+        if st.button("Simpan Pesanan Custom", type="primary", use_container_width=True, key="save_custom"):
         if st.button("Simpan Pesanan Custom", type="primary", use_container_width=True, key="save_custom"):
             items_str = ",".join([f"{k['id_resep']}:{k['qty']}" for k in st.session_state.keranjang_custom])
             st.code(f"p_items = '{items_str}'", language="text")
@@ -156,6 +158,7 @@ try:
                 format_func=lambda x: f"#{x} — {df_belum.loc[df_belum['id_pesanan']==x, 'nama_pelanggan'].values[0]} (sisa Rp {int(df_belum.loc[df_belum['id_pesanan']==x, 'sisa_tagihan'].values[0]):,})"
             )
             nominal = st.number_input("Nominal Pembayaran (Rp)", min_value=1000, value=100000, step=10000)
+            submit_bayar = st.form_submit_button("Catat Pembayaran", type="primary")
             submit_bayar = st.form_submit_button("Catat Pembayaran", type="primary")
 
             if submit_bayar:

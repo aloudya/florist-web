@@ -11,7 +11,7 @@ st.caption("Tambah pelanggan baru dan cari pelanggan")
 st.header("1) Tambah Pelanggan Baru")
 
 with st.form("form_tambah_pelanggan", clear_on_submit=True):
-    col1, col2 = st.columns(2)
+    col1, col2 = st.columns([1.4, 1])
     with col1:
         nama_baru = st.text_input("Nama Pelanggan *", placeholder="contoh: Bunga Citra")
     with col2:
@@ -47,6 +47,7 @@ st.header("2) Cari Pelanggan (Nama / No HP)")
 
 with st.form("form_cari_pelanggan"):
     keyword = st.text_input("Kata kunci", placeholder="contoh: Rina atau 0813")
+    submit_cari = st.form_submit_button("Cari", type="primary")
     submit_cari = st.form_submit_button("Cari", type="primary")
 
     if submit_cari:

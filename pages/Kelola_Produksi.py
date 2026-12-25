@@ -2,7 +2,7 @@ import mysql.connector
 import streamlit as st
 from database import run, call, tabel
 
-st.title("🎨 Kelola Produksi")
+st.title("Kelola Produksi")
 if "pesan" in st.session_state:
     st.success(st.session_state.pop("pesan"))
 
