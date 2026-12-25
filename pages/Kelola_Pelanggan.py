@@ -40,14 +40,11 @@ with st.form("form_tambah_pelanggan", clear_on_submit=True):
             except mysql.connector.Error as e:
                 st.error(f"X Gagal menambah pelanggan: {e.msg}")
 
-st.divider()
-
 # =================== FITUR 5 ===================
 st.header("2) Cari Pelanggan (Nama / No HP)")
 
 with st.form("form_cari_pelanggan"):
     keyword = st.text_input("Kata kunci", placeholder="contoh: Rina atau 0813")
-    submit_cari = st.form_submit_button("Cari", type="primary")
     submit_cari = st.form_submit_button("Cari", type="primary")
 
     if submit_cari:
@@ -76,8 +73,6 @@ with st.form("form_cari_pelanggan"):
                 st.info(f"ℹ {found_msg}")
         except mysql.connector.Error as e:
             st.error(f"X Error: {e.msg}")
-
-st.divider()
 
 # =================== BONUS: Daftar Semua Pelanggan ===================
 st.header("3) Daftar Semua Pelanggan")

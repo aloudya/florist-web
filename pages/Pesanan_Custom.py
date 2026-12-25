@@ -1,8 +1,9 @@
+# pages/9_Pesanan_Custom.py
 import streamlit as st
 import mysql.connector
 import pandas as pd
 from datetime import date, timedelta
-from database import get_connection, run_query, call_procedure_with_results, render_struk
+from database import call_procedure_with_results, run_query, render_struk
 
 st.set_page_config(page_title="Pesanan Custom", layout="wide")
 st.title("Pesanan Custom")
@@ -17,6 +18,25 @@ df_user = run_query("""
     ORDER BY u.nama
 """)
 df_resep = run_query("SELECT id_resep, nama_resep, tema, harga_jual FROM resep ORDER BY nama_resep")
+
+# ===== TAMPILKAN STRUK TERAKHIR (jika ada) =====
+if "last_struk_custom" in st.session_state:
+    st.success("✓ Pesanan custom terakhir berhasil disimpan!")
+    st.markdown("## Nota Pesanan Custom")
+    render_struk(st.session_state["last_struk_custom"])
+    if st.button("Tutup Nota"):
+        del st.session_state["last_struk_custom"]
+        st.rerun()
+    st.divider()
+
+if "last_struk_pembayaran" in st.session_state:
+    st.success("✓ Pembayaran terakhir berhasil dicatat!")
+    st.markdown("## Struk Pembayaran")
+    render_struk(st.session_state["last_struk_pembayaran"])
+    if st.button("Tutup Struk Pembayaran"):
+        del st.session_state["last_struk_pembayaran"]
+        st.rerun()
+    st.divider()
 
 # =================== FITUR 17 ===================
 st.header("1) Buat Pesanan Custom Baru")
@@ -106,34 +126,37 @@ if st.session_state.keranjang_custom:
     c3.metric("Diskon", f"Rp {int(diskon):,}")
     c4.metric("TOTAL", f"Rp {total_bayar:,}")
 
+    if total_bayar < 0:
+        st.error(f"! Diskon melebihi subtotal + ongkir. Total: Rp {total_bayar:,}")
+
     col_btn1, col_btn2 = st.columns([1, 3])
     with col_btn1:
-        if st.button("Kosongkan", use_container_width=True, key="clear_custom"):
         if st.button("Kosongkan", use_container_width=True, key="clear_custom"):
             st.session_state.keranjang_custom = []
             st.rerun()
     with col_btn2:
         if st.button("Simpan Pesanan Custom", type="primary", use_container_width=True, key="save_custom"):
-        if st.button("Simpan Pesanan Custom", type="primary", use_container_width=True, key="save_custom"):
-            items_str = ",".join([f"{k['id_resep']}:{k['qty']}" for k in st.session_state.keranjang_custom])
-            st.code(f"p_items = '{items_str}'", language="text")
-            # di dalam blok if st.button("💾 Simpan Pesanan Custom", ...)
-        try:
-            results = call_procedure_with_results("sp_buat_pesanan_custom", (
-                int(pelanggan_id), int(user_id), items_str, kartu or None,
-                float(ongkir), float(diskon), tgl_ambil
-            ))
-            st.success("✓ Pesanan custom berhasil disimpan!")
-            st.markdown("## Nota Pesanan Custom")
-            render_struk(results)
-            st.session_state.keranjang_custom = []
-            st.rerun()
-        except mysql.connector.Error as e:
-            st.error(f"X Gagal: {e.msg}")
+            if total_bayar < 0:
+                st.error(f"X Diskon melebihi total belanja! Total: Rp {total_bayar:,}")
+            else:
+                items_str = ",".join([f"{k['id_resep']}:{k['qty']}" for k in st.session_state.keranjang_custom])
+                st.code(f"p_items = '{items_str}'", language="text")
+
+                try:
+                    results = call_procedure_with_results("sp_buat_pesanan_custom", (
+                        int(pelanggan_id), int(user_id), items_str, kartu or None,
+                        float(ongkir), float(diskon), tgl_ambil
+                    ))
+
+                    # Simpan struk ke session_state agar tetap tampil setelah rerun
+                    st.session_state["last_struk_custom"] = results
+                    st.session_state.keranjang_custom = []
+                    st.rerun()
+
+                except mysql.connector.Error as e:
+                    st.error(f"X Gagal: {e.msg}")
 else:
     st.info("Keranjang resep masih kosong.")
-
-st.divider()
 
 # =================== FITUR 18 ===================
 st.header("2) Catat DP / Pelunasan")
@@ -159,7 +182,6 @@ try:
             )
             nominal = st.number_input("Nominal Pembayaran (Rp)", min_value=1000, value=100000, step=10000)
             submit_bayar = st.form_submit_button("Catat Pembayaran", type="primary")
-            submit_bayar = st.form_submit_button("Catat Pembayaran", type="primary")
 
             if submit_bayar:
                 try:
@@ -167,19 +189,14 @@ try:
                         int(pesanan_id), float(nominal)
                     ))
 
-                    st.success("✓ Pembayaran berhasil dicatat!")
-                    st.markdown("## Struk Pembayaran")
-                    render_struk(results)
-
-                    # Auto-refresh: tabel status pembayaran & daftar pesanan akan terupdate
+                    # Simpan struk ke session_state
+                    st.session_state["last_struk_pembayaran"] = results
                     st.rerun()
 
                 except mysql.connector.Error as e:
-                    st.error(f"X Gagal: {e.msg}")
+                    st.error(f"X {e.msg}")
 except mysql.connector.Error as e:
     st.error(f"X Error: {e.msg}")
-
-st.divider()
 
 st.header("3) Status Pembayaran Semua Pesanan Custom")
 df_all_pay = run_query("""

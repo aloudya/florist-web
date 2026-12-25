@@ -7,7 +7,7 @@ st.title("Laporan & Analitik")
 st.caption("Laporan pendapatan harian, per jenis, dan bulanan")
 
 # =================== FITUR 21 ===================
-st.header("Laporan Pendapatan Harian")
+st.header("1) Laporan Pendapatan Harian")
 
 df_harian = run_query("SELECT * FROM v_laporan_pendapatan_harian")
 if df_harian.empty:
@@ -28,7 +28,7 @@ else:
 st.divider()
 
 # =================== FITUR 22 ===================
-st.header("Laporan Pendapatan per Jenis Pesanan")
+st.header("2) Laporan Pendapatan per Jenis Pesanan")
 
 df_jenis = run_query("SELECT * FROM v_laporan_pendapatan_jenis")
 if df_jenis.empty:
@@ -48,7 +48,7 @@ else:
 st.divider()
 
 # =================== FITUR 23 ===================
-st.header("Laporan Bulanan")
+st.header("3) Laporan Bulanan")
 
 df_bulanan = run_query("SELECT * FROM v_laporan_bulanan")
 if df_bulanan.empty:

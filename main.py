@@ -43,7 +43,7 @@ menu = {
         st.Page("pages/Dashboard_Stok.py", title="Dashboard Stok", default=True),
     ],
     "Transaksi": [
-        st.Page("pages/Kasir_Retail.py", title="Kasir Retail"),
+        st.Page("pages/Pesanan_Retail.py", title="Pesanan Retail"),
         st.Page("pages/Pesanan_Custom.py", title="Pesanan Custom"),
         st.Page("pages/Kelola_Pelanggan.py", title="Kelola Pelanggan"),
     ],
