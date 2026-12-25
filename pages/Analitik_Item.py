@@ -15,7 +15,7 @@ else:
 
 tab1, tab2 = st.tabs([
     "Ranking Item Terlaris", 
-    "Riwayat Pemakaian Stok"
+    "Lihat Pelanggan Loyal"
 ])
 
 with tab1:
@@ -65,46 +65,45 @@ with tab1:
             conn.close()
 
 with tab2:
-    st.header("Riwayat Pemakaian Stok")
-    st.write("Catatan log pemakaian stok batch untuk transaksi retail maupun pesanan custom (FEFO).")
+    st.header("Lihat Pelanggan Loyal (>5 Transaksi)")
+    st.write("Menampilkan peringkat pelanggan yang paling sering melakukan transaksi (lebih dari 5 kali transaksi).")
 
     try:
         conn = get_connection()
+        if not conn:
+            st.stop()
         cursor = conn.cursor(dictionary=True)
 
-        # Filters
-        c1, c2 = st.columns([1.4, 1])
-        with c1:
-            search_item = st.text_input("Cari Nama Item:", "")
-        with c2:
-            jenis_pesanan = st.selectbox("Filter Jenis Pesanan:", ["Semua", "retail", "custom"])
-
-        query = "SELECT * FROM v_riwayat_pemakaian_stok WHERE 1=1"
+        query = "SELECT * FROM v_pelanggan_loyal WHERE 1=1"
         params = []
 
-        if search_item:
-            query += " AND nama_item LIKE %s"
-            params.append(f"%{search_item}%")
-
-        if jenis_pesanan != "Semua":
-            query += " AND jenis_pesanan = %s"
-            params.append(jenis_pesanan)
-
-        query += " ORDER BY id_pakai DESC"
+        query += " ORDER BY total_transaksi DESC"
 
         cursor.execute(query, params)
-        riwayat_data = cursor.fetchall()
+        loyal_data = cursor.fetchall()
 
-        if riwayat_data:
-            df_riwayat = pd.DataFrame(riwayat_data)
-            st.dataframe(df_riwayat, use_container_width=True)
-            st.caption(f"Menampilkan {len(df_riwayat)} catatan pemakaian stok.")
+        if loyal_data:
+            df_loyal = pd.DataFrame(loyal_data)
+
+            c1, c2, c3 = st.columns(3)
+            if len(df_loyal) >= 1:
+                c1.metric("Pelanggan Terloyal", f"{df_loyal.iloc[0]['nama_pelanggan']}", f"{int(df_loyal.iloc[0]['total_transaksi'])} Transaksi")
+            if len(df_loyal) >= 2:
+                c2.metric("Peringkat 2", f"{df_loyal.iloc[1]['nama_pelanggan']}", f"{int(df_loyal.iloc[1]['total_transaksi'])} Transaksi")
+            if len(df_loyal) >= 3:
+                c3.metric("Peringkat 3", f"{df_loyal.iloc[2]['nama_pelanggan']}", f"{int(df_loyal.iloc[2]['total_transaksi'])} Transaksi")
+
+            st.divider()
+
+            st.subheader("Daftar Pelanggan Loyal (>5 Transaksi)")
+            st.dataframe(df_loyal, use_container_width=True)
+            st.caption(f"Menampilkan {len(df_loyal)} pelanggan dengan lebih dari 5 transaksi.")
         else:
-            st.warning("Tidak ada riwayat pemakaian stok yang sesuai.")
+            st.warning("Belum ada data pelanggan loyal (pelanggan dengan lebih dari 5 transaksi).")
 
     except Exception as e:
         st.error(f"Terjadi kesalahan database: {e}")
     finally:
-        if 'conn' in locals() and conn.is_connected():
+        if 'conn' in locals() and conn and conn.is_connected():
             cursor.close()
             conn.close()
