@@ -2,10 +2,10 @@
 import streamlit as st
 import mysql.connector
 import pandas as pd
-from database import get_connection, run_query
+from database import call_procedure_with_results, run_query, render_struk
 
-st.set_page_config(page_title="Kasir Retail", page_icon="🛒", layout="wide")
-st.title("🛒 Kasir — Transaksi Retail")
+st.set_page_config(page_title="Kasir Retail", layout="wide")
+st.title("Kasir — Transaksi Retail")
 
 # ==========================================
 # 1. Ambil data master (pelanggan, user, item)
@@ -17,7 +17,7 @@ df_item = run_query("SELECT id_item, nama_item, harga_satuan FROM item ORDER BY 
 # ==========================================
 # 2. Form header transaksi
 # ==========================================
-st.subheader("1️⃣ Data Pelanggan & Kasir")
+st.subheader("1) Data Pelanggan & Kasir")
 
 col1, col2 = st.columns(2)
 
@@ -44,7 +44,7 @@ with col4:
 # ==========================================
 # 3. Pilih item (multiple items)
 # ==========================================
-st.subheader("2️⃣ Pilih Item yang Dibeli")
+st.subheader("2) Pilih Item yang Dibeli")
 
 # Inisialisasi keranjang di session_state
 if "keranjang" not in st.session_state:
@@ -64,7 +64,7 @@ with st.form("form_tambah_item"):
     with col_c:
         st.write("")
         st.write("")
-        tambah = st.form_submit_button("➕ Tambah")
+        tambah = st.form_submit_button("+ Tambah")
 
     if tambah:
         # Cek apakah item sudah ada di keranjang
@@ -81,12 +81,12 @@ with st.form("form_tambah_item"):
                 "qty": qty,
                 "harga": harga
             })
-            st.success(f"✅ {nama} x{qty} ditambahkan ke keranjang.")
+            st.success(f"✓ {nama} x{qty} ditambahkan ke keranjang.")
 
 # ==========================================
 # 4. Tampilkan keranjang & total
 # ==========================================
-st.subheader("3️⃣ Keranjang Belanja")
+st.subheader("3️) Keranjang Belanja")
 
 if not st.session_state.keranjang:
     st.info("Keranjang kosong. Pilih item di atas lalu klik Tambah.")
@@ -108,6 +108,10 @@ else:
     col_t2.metric("Ongkir − Diskon", f"Rp {ongkir - diskon:,}")
     col_t3.metric("TOTAL BAYAR", f"Rp {total_bayar:,}")
 
+    if total_bayar < 0:
+        st.error(f"! Diskon (Rp {diskon:,}) melebihi subtotal + ongkir (Rp {subtotal + ongkir:,}). "
+                f"Total bayar tidak boleh negatif!")
+
     # Tombol hapus keranjang
     if st.button("🗑️ Kosongkan Keranjang"):
         st.session_state.keranjang = []
@@ -116,46 +120,36 @@ else:
     # ==========================================
     # 5. Bangun string delimiter & panggil SP
     # ==========================================
-    st.subheader("4️⃣ Simpan Transaksi")
+    st.subheader("4️) Simpan Transaksi")
 
-    if st.button("💾 Simpan Transaksi", type="primary"):
-        # Bangun string delimiter 'id:qty,id:qty'
+    # ... di bawah tombol "Simpan Transaksi"
+
+if st.button("✓ Simpan Transaksi", type="primary"):
+    # Validasi: total_bayar tidak boleh negatif
+    if total_bayar < 0:
+        st.error(f"X Diskon melebihi total belanja! Total saat ini: Rp {total_bayar:,}")
+    else:
         items_str = ",".join([f"{k['id_item']}:{k['qty']}" for k in st.session_state.keranjang])
         st.code(f"p_items = '{items_str}'", language="text")
 
         try:
-            conn = get_connection()
-            cursor = conn.cursor()
-
-            # Panggil stored procedure
-            cursor.callproc("sp_buat_transaksi_retail", (
+            results = call_procedure_with_results("sp_buat_transaksi_retail", (
                 int(pelanggan_pilihan),
                 int(user_pilihan),
-                ongkir,
-                diskon,
+                float(ongkir),
+                float(diskon),
                 items_str
             ))
 
-            # Ambil semua result set dari SP
-            results = []
-            for result in cursor.stored_results():
-                results.append(result.fetchall())
+            st.success("✓ Transaksi berhasil disimpan!")
 
-            conn.commit()
-            cursor.close()
+            # Tampilkan struk rapi
+            st.markdown("## Struk Transaksi")
+            render_struk(results)
 
-            st.success("✅ Transaksi berhasil disimpan!")
-
-            # Tampilkan struk dari result set SP
-            for i, res in enumerate(results):
-                if res:
-                    if i == 0:
-                        st.markdown("### 📋 Struk Transaksi")
-                    df_res = pd.DataFrame(res, columns=[d[0] for d in cursor.description] if False else None)
-                    st.write(res)
-
-            # Bersihkan keranjang setelah sukses
+            # Bersihkan keranjang & auto-refresh agar tabel "Transaksi Hari Ini" terupdate
             st.session_state.keranjang = []
+            st.rerun()
 
         except mysql.connector.Error as e:
-            st.error(f"❌ Gagal menyimpan transaksi: {e}")
+            st.error(f"X Gagal menyimpan transaksi: {e.msg}")

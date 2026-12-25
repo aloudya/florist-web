@@ -2,12 +2,12 @@ import streamlit as st
 import pandas as pd
 from database import run_query
 
-st.set_page_config(page_title="Laporan", page_icon="📈", layout="wide")
-st.title("📈 Laporan & Analitik")
-st.caption("Fitur 21, 22, 23 — Laporan pendapatan harian, per jenis, dan bulanan")
+st.set_page_config(page_title="Laporan", layout="wide")
+st.title("Laporan & Analitik")
+st.caption("Laporan pendapatan harian, per jenis, dan bulanan")
 
 # =================== FITUR 21 ===================
-st.header("📅 Laporan Pendapatan Harian (Fitur 21)")
+st.header("Laporan Pendapatan Harian")
 
 df_harian = run_query("SELECT * FROM v_laporan_pendapatan_harian")
 if df_harian.empty:
@@ -15,7 +15,7 @@ if df_harian.empty:
 else:
     st.dataframe(df_harian, use_container_width=True, hide_index=True)
 
-    st.caption("📊 Grafik Pendapatan Harian")
+    st.caption("Grafik Pendapatan Harian")
     chart_data = df_harian[["Tanggal", "Total_Pendapatan"]].copy()
     chart_data["Tanggal"] = pd.to_datetime(chart_data["Tanggal"])
     st.bar_chart(chart_data.set_index("Tanggal"))
@@ -28,7 +28,7 @@ else:
 st.divider()
 
 # =================== FITUR 22 ===================
-st.header("📊 Laporan Pendapatan per Jenis Pesanan (Fitur 22)")
+st.header("Laporan Pendapatan per Jenis Pesanan")
 
 df_jenis = run_query("SELECT * FROM v_laporan_pendapatan_jenis")
 if df_jenis.empty:
@@ -48,7 +48,7 @@ else:
 st.divider()
 
 # =================== FITUR 23 ===================
-st.header("📅 Laporan Bulanan (Fitur 23)")
+st.header("Laporan Bulanan")
 
 df_bulanan = run_query("SELECT * FROM v_laporan_bulanan")
 if df_bulanan.empty:
@@ -61,6 +61,6 @@ else:
         hide_index=True
     )
 
-    st.caption("📊 Grafik Pendapatan Bulanan")
+    st.caption("Grafik Pendapatan Bulanan")
     chart = df_bulanan[["Periode", "Total_Revenue"]].copy()
     st.bar_chart(chart.set_index("Periode"))

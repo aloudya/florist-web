@@ -84,3 +84,42 @@ def call(name, args=()):
 def tabel(df, **kwargs):
     """Tampilkan DataFrame dengan format standar."""
     return st.dataframe(df, use_container_width=True, hide_index=True, **kwargs)
+    
+
+def call_procedure_with_results(name, args):
+    """
+    Panggil SP dan kembalikan list of (columns, rows) dengan nama kolom
+    dari semua result set. Setiap result set jadi dict:
+      {"columns": [...], "rows": [...]}
+    """
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.callproc(name, args)
+        results = []
+        for result in cursor.stored_results():
+            rows = result.fetchall()
+            cols = [d[0] for d in result.description] if result.description else []
+            results.append({"columns": cols, "rows": rows})
+        conn.commit()
+        cursor.close()
+        return results
+    finally:
+        conn.close()
+
+
+def render_struk(results):
+    """
+    Tampilkan result set SP dengan format struk rapi:
+    - Result set 1 kolom + 1 baris → judul (### ...)
+    - Result set multi-kolom → dataframe rapi
+    """
+    for res in results:
+        cols, rows = res["columns"], res["rows"]
+        if not rows:
+            continue
+        if len(cols) == 1 and len(rows) == 1:
+            st.markdown(f"### {rows[0][0]}")
+        else:
+            df = pd.DataFrame(rows, columns=cols)
+            st.dataframe(df, use_container_width=True, hide_index=True)

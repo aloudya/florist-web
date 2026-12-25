@@ -96,7 +96,7 @@ with tab2:
                 for result in cursor.stored_results():
                     res = result.fetchone()
                     if res:
-                        st.success(f"✅ {res.get('Pesan', 'Berhasil menambahkan resep.')} (ID Resep: {res.get('id_resep')})")
+                        st.success(f"✓ {res.get('Pesan', 'Berhasil menambahkan resep.')} (ID Resep: {res.get('id_resep')})")
                 conn.commit()
 
     except Exception as e:
@@ -146,7 +146,7 @@ with tab3:
                 for result in cursor.stored_results():
                     res = result.fetchone()
                     if res:
-                        st.success(f"✅ {res.get('Pesan', 'Berhasil menambahkan bahan ke resep.')}")
+                        st.success(f"✓ {res.get('Pesan', 'Berhasil menambahkan bahan ke resep.')}")
                 conn.commit()
         else:
             st.warning("Pastikan data Resep dan Item bahan baku sudah tersedia terlebih dahulu.")

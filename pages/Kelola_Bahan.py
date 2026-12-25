@@ -103,7 +103,7 @@ with tab2:
                 for result in cursor.stored_results():
                     res = result.fetchone()
                     if res:
-                        st.success(f"✅ {res.get('Pesan', 'Berhasil menambahkan bahan baru!')} (ID Item: {res.get('id_item')})")
+                        st.success(f"✓ {res.get('Pesan', 'Berhasil menambahkan bahan baru!')} (ID Item: {res.get('id_item')})")
                 
                 conn.commit()
 
@@ -143,7 +143,7 @@ with tab3:
                 for result in cursor.stored_results():
                     res = result.fetchone()
                     if res:
-                        st.success(f"✅ {res.get('Pesan', 'Berhasil mengubah data bahan.')}")
+                        st.success(f"✓ {res.get('Pesan', 'Berhasil mengubah data bahan.')}")
                 conn.commit()
 
     except Exception as e:
